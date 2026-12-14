@@ -9,12 +9,12 @@ ROOT = Path(".")
 schema = json.loads((ROOT / "artifacts/01_schema/schema_knowledge.json").read_text(encoding="utf-8"))
 schema_summary = compress_schema_for_prompt(schema)
 
-# Load AI-generated reference for A01
+                                     
 ref = json.loads((ROOT / "artifacts/03_reference_answers/draft/exam_A_reference.json").read_text(encoding="utf-8"))
 q1 = ref["questions"][0]
 ap = q1["answer_pack"]
 
-# Simulate a student answer (correct but using implicit join - different style)
+                                                                               
 student_sql = (
     "SELECT s.StudentID, s.Name, c.Classno, t.Name "
     "FROM students s, grades g, classes c, teachers t "
@@ -46,12 +46,12 @@ if result:
     print(f"Correction Hint: {result['correction_hint']}")
     print(f"Novel Solution: {result.get('is_novel_solution', False)}")
     
-    # Test rubric scores
+                        
     print(f"\n=== Per-Rubric Scores ===")
     for rs in result.get("rubric_scores", []):
         print(f"  {rs.get('criterion','?')}: {rs.get('earned',0)}/{rs.get('max_points',0)} - {rs.get('reason','')}")
     
-    # Test fusion with rule score
+                                 
     rule_score = 8.0
     fused, status, fb = fuse_scores(rule_score, result, 10, alpha=0.55)
     print(f"\n=== Score Fusion ===")

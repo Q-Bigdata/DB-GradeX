@@ -16,19 +16,34 @@ It is designed for grading SQL-based student submissions against `mygrade` schem
 - Compare system scores with teacher scores and generate error reports
 - Provide a teacher-facing web workflow for review and approval
 
-## Current Status
+## Run locally
 
-Stage 1 (bootstrap) and Stage 2 (schema intelligence) are implemented:
+The React teacher workspace includes schema exploration, SQL verification, reference review,
+grading logs and results. See [the technical guide](DB-GradeX.md) for details in Chinese.
 
-- Project skeleton directories created
-- Python project configuration created (`pyproject.toml`)
-- FastAPI service bootstrap created
-- Stage-1 data bootstrap & inventory script created
-- Stage-2 schema intelligence script created
-- AI gateway API added (`/api/v1/ai/status`, `/api/v1/ai/chat`)
-- Stage artifacts are written to:
-  - `artifacts/00_bootstrap/`
-  - `artifacts/01_schema/`
+Use Python 3.10+ and Node.js with npm. In PowerShell, start the backend from the repository root.
+
+```powershell
+python -m pip install -e ".[dev]"
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+In a second terminal, start the frontend.
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+Open [the local workspace](http://127.0.0.1:5173/). The login form uses prefilled demo credentials.
+**Logging in clears the B-paper demo submissions, grading records, references and expert score file.**
+Keep the demo on localhost and use a disposable teaching database.
+
+This repository excludes student work, exam papers, grade sheets, database dumps and generated
+artifacts. Supply authorized local inputs for data-dependent views. Run the backend tests with
+`python -m pytest backend/tests` to use synthetic student records.
 
 ## Directory Layout
 
@@ -141,11 +156,7 @@ This script writes:
 - `artifacts/01_schema/query_paths.json`
 - `artifacts/01_schema/schema_report.md`
 
-### 4) Start API service (bootstrap health only)
-
-```bash
-uvicorn backend.app.main:app --reload --port 8000
-```
+### 4) Check the local API
 
 Open:
 
@@ -153,15 +164,12 @@ Open:
 - `http://127.0.0.1:8000/api/v1/health`
 - `http://127.0.0.1:8000/api/v1/ai/status`
 
-## AI Provider (DeepSeek Default)
+## Local configuration
 
-The backend now defaults to DeepSeek OpenAI-compatible API settings.
-
-- Provider: `deepseek`
-- Base URL: `https://api.deepseek.com/v1`
-- Model: `deepseek-chat`
-
-Without API key, `/api/v1/ai/chat` returns a safe fallback response so the whole system can still run for demo/testing.
+The default AI gateway uses Qwen. Set `LLM_API_KEY` in the local `.env` file to enable model
+requests. A comma-separated `LLM_API_KEYS` list takes priority for grading. Keep real credentials
+out of `.env.example`. MySQL is disabled by default. The SQL workspace runs queries against the
+configured database, and the reset command recreates it from `data/mygrade.sql`.
 
 ## Phase Plan (Summary)
 

@@ -24,4 +24,31 @@ Thumbs.db
 
 # Local secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Exam papers, submissions, grade reports and runtime state
+data/
+artifacts/
+outputs/
+tmp/
+pytest-cache-files-*/
+*.sql
+*.db
+*.sqlite*
+*.xlsx
+*.xls
+*.csv
+
+# Local presentations, documents and archives
+/*.zip
+/*.pptx
+/*.docx
+!/db_gradex_sections_2_3_4_enhanced.docx
+/*.pdf
+*.egg-info/
 
